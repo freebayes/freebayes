@@ -50,21 +50,45 @@ bool leftAlign(BAMALIGN& alignment, string& referenceSequence, bool debug) {
             sp += l;
             rp += l;
         } else if (t == 'D') { // deletion
+            if ((size_t)sp + l > referenceSequence.size()) {
+                cerr << "leftAlign: reference sequence is too short for alignment "
+                     << alignment.QNAME << " at position " << alignment.POSITION
+                     << "; skipping realignment" << endl;
+                return false;
+            }
             indels.push_back(FBIndelAllele(false, l, sp, rp, referenceSequence.substr(sp, l), false));
             alignmentAlignedBases.insert(rp + aabOffset, string(l, '-'));
             aabOffset += l;
             sp += l;  // update reference sequence position
         } else if (t == 'N') {
+            if ((size_t)sp + l > referenceSequence.size()) {
+                cerr << "leftAlign: reference sequence is too short for alignment "
+                     << alignment.QNAME << " at position " << alignment.POSITION
+                     << "; skipping realignment" << endl;
+                return false;
+            }
             indels.push_back(FBIndelAllele(false, l, sp, rp, referenceSequence.substr(sp, l), true));
             alignmentAlignedBases.insert(rp + aabOffset, string(l, '-'));
             aabOffset += l;
             sp += l;  // update reference sequence position
         } else if (t == 'I') { // insertion
+            if ((size_t)rp + l > alignmentSequence.size()) {
+                cerr << "leftAlign: read sequence is too short for alignment "
+                     << alignment.QNAME << " at position " << alignment.POSITION
+                     << "; skipping realignment" << endl;
+                return false;
+            }
             indels.push_back(FBIndelAllele(true, l, sp, rp, alignmentSequence.substr(rp, l), false));
             alignedReferenceSequence.insert(sp + softBegin.size() + arsOffset, string(l, '-'));
             arsOffset += l;
             rp += l;
         } else if (t == 'S') { // soft clip, clipped sequence present in the read not matching the reference
+            if ((size_t)rp + l > alignmentAlignedBases.size()) {
+                cerr << "leftAlign: read sequence is too short for alignment "
+                     << alignment.QNAME << " at position " << alignment.POSITION
+                     << "; skipping realignment" << endl;
+                return false;
+            }
             // remove these bases from the refseq and read seq, but don't modify the alignment sequence
             if (rp == 0) {
                 alignedReferenceSequence = string(l, '*') + alignedReferenceSequence;
